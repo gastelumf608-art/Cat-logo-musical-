@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Catálogo de Música Legal</title>
+    <style>
+        :root {
+            --bg-main: #0b0f19;
+            --bg-card: #151f32;
+            --accent: #2563eb;
+            --accent-success: #10b981;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border: #1e293b;
+        }
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 20px;
+        }
+        h1 { color: #ffffff; margin-bottom: 5px; font-size: 28px; }
+        p.subtitle { color: var(--text-muted); margin: 0; font-size: 15px; }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+        }
+        @media (min-width: 768px) {
+            .grid { grid-template-columns: 400px 1fr; }
+        }
+        
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+            height: fit-content;
+        }
+        h3 { margin-top: 0; margin-bottom: 20px; color: #ffffff; font-size: 18px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+        
+        .form-group {
+            margin-bottom: 18px;
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--bg-main);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-main);
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: 2px solid var(--accent);
+            border-color: transparent;
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--accent);
+            border: none;
+            border-radius: 6px;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        button:hover { background-color: #1d4ed8; }
+        
+        .search-box {
+            margin-bottom: 20px;
+        }
+        .search-box input {
+            background-color: var(--bg-main);
+            border-color: var(--border);
+        }
+        
+        .song-item {
+            background-color: var(--bg-main);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 18px;
+            margin-bottom: 15px;
+            position: relative;
+        }
+        .song-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .song-title { font-size: 18px; font-weight: bold; color: #ffffff; }
+        
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .badge.pendiente { background-color: #78350f; color: #fef3c7; border: 1px solid #d97706; }
+        .badge.registrado { background-color: #064e3b; color: #d1fae5; border: 1px solid #059669; }
+        
+        .song-meta {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+            font-size: 13.5px;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border);
+            padding-top: 10px;
+            margin-top: 10px;
+        }
+        @media (min-width: 480px) {
+            .song-meta { grid-template-columns: 1fr 1fr; }
+        }
+        .meta-item strong { color: #cbd5e1; }
+        
+        .lyrics-box {
+            grid-column: 1 / -1;
+            background-color: #1a2333;
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            white-space: pre-wrap;
+            color: #cbd5e1;
+            margin-top: 5px;
+            border-left: 3px solid var(--accent);
+        }
+        
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 15px;
+            border-top: 1px solid var(--border);
+            padding-top: 10px;
+        }
+        .btn-action {
+            width: auto;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: normal;
+        }
+        .delete-btn { background-color: #dc2626; }
+        .delete-btn:hover { background-color: #b91c1c; }
+        .export-btn { background-color: #4b5563; }
+        .export-btn:hover { background-color: #374151; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Sistema de Registro y Catálogo Musical Pro</h1>
+            <p class="subtitle">Gestiona tus obras de forma local, organiza metadatos oficiales, códigos ISRC y letras</p>
+        </header>
+
+        <div class="grid">
+            <!-- Formulario de Entrada -->
+            <div class="card">
+                <h3>Añadir Nueva Obra</h3>
+                <form id="musicForm">
+                    <div class="form-group">
+                        <label>Título de la Canción *</label>
+                        <input type="text" id="title" placeholder="Nombre oficial de la obra" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Álbum / EP / Single</label>
+                        <input type="text" id="album" placeholder="Ej: Single 2026">
+                    </div>
+                    <div class="form-group">
+                        <label>Compositor / Autores *</label>
+                        <input type="text" id="composer" placeholder="Nombres completos" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Código ISRC</label>
+                        <input type="text" id="isrc" placeholder="Ej: MX-AAA-26-00001">
+                    </div>
+                    <div class="form-group">
+                        <label>Estatus Legal (INDAUTOR)</label>
+                        <select id="status">
+                            <option value="pendiente">Pendiente / En trámite</option>
+                            <option value="registrado">Registrado Oficialmente</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Número de Folio / Registro</label>
+                        <input type="text" id="folio" placeholder="Ej: 03-2026-XXXX...">
+                    </div>
+                    <div class="form-group">
+                        <label>Letra / Notas de la Canción</label>
+                        <textarea id="lyrics" rows="4" placeholder="Escribe o pega la letra aquí..."></textarea>
+                    </div>
+                    <button type="submit">Guardar en mi Catálogo</button>
+                </form>
+            </div>
+
+            <!-- Listado y Controles -->
+            <div class="card">
+                <div class="search-box">
+                    <label>Buscar en el Catálogo</label>
+                    <input type="text" id="search" placeholder="Escribe el título, álbum o autor...">
+                </div>
+                
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h3 style="margin: 0; border: none; padding: 0;">Obras Registradas</h3>
+                    <button type="button" class="btn-action export-btn" onclick="exportBackup()" style="margin: 0;">Respaldar Datos (JSON)</button>
+                </div>
+                
+                <div id="musicList">
+                    <!-- Dinámico -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let catalog = JSON.parse(localStorage.getItem('legalMusicCatalog')) || [];
+
+        const form = document.getElementById('musicForm');
+        const list = document.getElementById('musicList');
+        const searchInput = document.getElementById('search');
+
+        function saveAndRefresh() {
+            localStorage.setItem('legalMusicCatalog', JSON.stringify(catalog));
+            renderCatalog(searchInput.value);
+        }
+
+        function renderCatalog(filterText = '') {
+            list.innerHTML = '';
+            
+            const filtered = catalog.filter(song => 
+                song.title.toLowerCase().includes(filterText.toLowerCase()) ||
+                song.album.toLowerCase().includes(filterText.toLowerCase()) ||
+                song.composer.toLowerCase().includes(filterText.toLowerCase())
+            );
+
+            if (filtered.length === 0) {
+                list.innerHTML = '<p style="color:var(--text-muted); text-align:center; padding: 40px 0;">No tienes obras guardadas que coincidan con la búsqueda.</p>';
+                return;
+            }
+
+            filtered.forEach((song) => {
+                const realIndex = catalog.findIndex(s => s === song);
+                
+                const item = document.createElement('div');
+                item.className = 'song-item';
+                
+                let lyricsHTML = '';
+                if (song.lyrics) {
+                    lyricsHTML = `<div class="lyrics-box"><strong>Letra/Notas:</strong>\n${song.lyrics}</div>`;
+                }
+
+                item.innerHTML = `
+                    <div class="song-header">
+                        <span class="song-title">${song.title}</span>
+                        <span class="badge ${song.status}">${song.status === 'registrado' ? 'Registrado' : 'Pendiente'}</span>
+                    </div>
+                    <div class="song-meta">
+                        <div class="meta-item"><strong>Álbum:</strong> ${song.album || 'N/A'}</div>
+                        <div class="meta-item"><strong>Autor:</strong> ${song.composer}</div>
+                        <div class="meta-item"><strong>ISRC:</strong> <code>${song.isrc || 'No asignado'}</code></div>
+                        <div class="meta-item"><strong>Folio/Registro:</strong> <code>${song.folio || 'Ninguno'}</code></div>
+                    </div>
+                    ${lyricsHTML}
+                    <div class="actions">
+                        <button class="btn-action delete-btn" onclick="deleteSong(${realIndex})">Eliminar</button>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const newSong = {
+                title: document.getElementById('title').value,
+                album: document.getElementById('album').value,
+                composer: document.getElementById('composer').value,
+                isrc: document.getElementById('isrc').value,
+                status: document.getElementById('status').value,
+                folio: document.getElementById('folio').value,
+                lyrics: document.getElementById('lyrics').value
+            };
+
+            catalog.push(newSong);
+            form.reset();
+            saveAndRefresh();
+        });
+
+        function deleteSong(index) {
+            if (confirm('¿Estás seguro de que deseas eliminar esta obra de tu registro permanente?')) {
+                catalog.splice(index, 1);
+                saveAndRefresh();
+            }
+        }
+
+        function exportBackup() {
+            if (catalog.length === 0) {
+                alert('No hay datos para respaldar.');
+                return;
+            }
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(catalog, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", "respaldo_catalogo_musical.json");
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+        }
+
+        searchInput.addEventListener('input', (e) => renderCatalog(e.target.value));
+        window.addEventListener('DOMContentLoaded', () => renderCatalog());
+    </script>
+</body>
+</html>
